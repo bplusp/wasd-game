@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>WASD Square</title>
+  <!-- This line loads the Phaser game library from the internet. -->
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+  <style>
+    body { margin: 0; background: #111; display: flex; justify-content: center; align-items: center; height: 100vh; }
+  </style>
+</head>
+<body>
+<script>
+// =====================================================
+//  WASD SQUARE — your first Phaser project
+//  Goal: move a square around the screen with W, A, S, D.
+//  Look for "TODO" — those parts are yours to write.
+// =====================================================
+
+
+// ---------- VARIABLES ----------
+// "let" makes a variable we can use anywhere in this file.
+// We create them empty here and fill them in later.
+
+let player;      // the square
+let keys;        // the W, A, S, D keys
+let speed = 4;   // how many pixels the square moves each frame
+
+
+// ---------- GAME SETTINGS ----------
+// This object tells Phaser how to set up the game.
+
+const config = {
+  type: Phaser.AUTO,         // let Phaser pick the best way to draw
+  width: 800,                // game width in pixels
+  height: 600,               // game height in pixels
+  backgroundColor: '#2d2d2d',
+  scene: {
+    create: create,          // run the create function once at the start
+    update: update           // run the update function every frame (~60 times a second)
+  }
+};
+
+// This line actually starts the game using the settings above.
+const game = new Phaser.Game(config);
+
+
+// ---------- CREATE: runs ONCE when the game starts ----------
+function create() {
+
+  // Make a square: add.rectangle(x, y, width, height, color)
+  // x and y are where the CENTER of the square goes.
+  // (0, 0) is the TOP-LEFT corner of the screen.
+  // Bigger x = further right. Bigger y = further DOWN.
+  player = this.add.rectangle(400, 500, 60, 60, 0xffcc00);
+
+  // Tell Phaser we want to listen to the W, A, S, D keys.
+  keys = this.input.keyboard.addKeys('W,A,S,D');
+
+  console.log('Game started! Press F12 to see this message in the console.');
+}
+
+
+// ---------- UPDATE: runs EVERY FRAME (about 60 times a second) ----------
+function update() {
+
+  // ----- 1. Figure out this frame's speed -----
+  // Start with a temporary copy of speed. The original never changes.
+  let currentSpeed = speed;
+
+  // Is a vertical key down? Is a horizontal key down?
+  // || means "or", && means "and".
+  let movingVertical = keys.W.isDown || keys.S.isDown;
+  let movingHorizontal = keys.A.isDown || keys.D.isDown;
+  let halfWidth = player.width / 2
+  let halfHeight = player.height / 2
+  // Canvas
+  
+
+  // If both, we're moving diagonally, so slow each direction down.
+  if (movingVertical && movingHorizontal) {
+    currentSpeed = speed * 0.707;
+  }
+
+  // ----- 2. Move the player -----
+  if (keys.W.isDown) {
+    player.y = player.y - currentSpeed;
+  }
+  if (keys.S.isDown) {
+    player.y = player.y + currentSpeed;
+  }
+  if (keys.A.isDown) {
+    player.x = player.x - currentSpeed;
+  }
+  if (keys.D.isDown) {
+    player.x = player.x + currentSpeed;
+  }
+
+  // ----- 3. Keep the player on screen -----
+  // The square is 60 wide, so its center can't get closer than 20 to an edge.
+  // Screen is 800 wide (0 to 800) and 600 tall (0 to 600).
+
+
+  if (player.x < halfWidth) {
+    player.x = halfWidth;
+  }
+  if (player.x > this.scale.width - halfWidth) {
+    player.x = this.scale.width - halfWidth;
+  }
+  if (player.y < halfHeight) {
+    player.y = halfHeight;
+  }
+  if (player.y > this.scale.height - halfHeight) {
+    player.y = this.scale.height - halfHeight;
+  }
+}
+</script>
+</body>
+</html>
