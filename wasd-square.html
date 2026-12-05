@@ -1,13 +1,11 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <meta charset="utf-8">
-  <title>WASD Square</title>
-  <!-- This line loads the Phaser game library from the internet. -->
-  <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
-  <style>
-    body { margin: 0; background: #111; display: flex; justify-content: center; align-items: center; height: 100vh; }
-  </style>
+     <title>WASD Square</title>
+     <link rel="stylesheet" href="styles.css"/>
+     <meta charset="utf-8">
+         <!-- This line loads the Phaser game library from the internet. -->
+     <script src="https://cdn.jsdelivr.net/npm/phaser@4/dist/phaser.min.js"></script>
 </head>
 <body>
 <script>
@@ -25,6 +23,9 @@
 let player;      // the square
 let keys;        // the W, A, S, D keys
 let speed = 4;   // how many pixels the square moves each frame
+let bullets = [];  // bullet array
+let bulletSpeed = 10; // how many pixels every bullet moves
+
 
 
 // ---------- GAME SETTINGS ----------
@@ -57,13 +58,37 @@ function create() {
   // Tell Phaser we want to listen to the W, A, S, D keys.
   keys = this.input.keyboard.addKeys('W,A,S,D');
 
+
+  // When the mouse button is pressed, run this code.
+   this.input.on('pointerdown', (pointer) => {
+     if (pointer.leftButtonDown()) {
+       shoot(this, pointer);
+     }
+   });
+
   console.log('Game started! Press F12 to see this message in the console.');
+}
+
+// ---------- SHOOT: makes one bullet flying toward the mouse -------------
+function shoot(scene,pointer) {
+  // make a small white square where the player is.
+  let bullet = scene.add.rectangle(player.x, player.y, 8, 8, 0xffffff);
+
+  // Work out the angle from the player to the mouse.
+  let angle = Phaser.Math.Angle.Between(player.x, player.y, pointer.x, pointer.y);
+
+  // Turn that angle into how far to move each frame across (vx) and down (vy).
+  bullet.vx = Math.cos(angle) * bulletSpeed;
+  bullet.vy = Math.sin(angle) * bulletSpeed;
+
+  // Add the bullet to our list so update() can move it.
+  bullets.push(bullet);
 }
 
 
 // ---------- UPDATE: runs EVERY FRAME (about 60 times a second) ----------
 function update() {
-  // This is a testfffff
+
   // ----- 1. Figure out this frame's speed -----
   // Start with a temporary copy of speed. The original never changes.
   let currentSpeed = speed;
@@ -113,6 +138,24 @@ function update() {
   if (player.y > this.scale.height - halfHeight) {
     player.y = this.scale.height - halfHeight;
   }
+
+  // ----- 4. Move the bullets -----
+  // Go through the list backwards (explained below).
+  for (let i = bullets.length - 1; i >= 0; i--) {
+    let b = bullets[i];
+
+    // Move the bullet.
+    b.x = b.x + b.vx;
+    b.y = b.y + b.vy;
+
+    // If it has left the screen, delete it.
+    if (b.x < 0 || b.x > this.scale.width || b.y < 0 || b.y > this.scale.height) {
+      b.destroy();          // remove it from the screen
+      bullets.splice(i, 1); // remove it from the list
+    }
+  }
+
+
 }
 </script>
 </body>
